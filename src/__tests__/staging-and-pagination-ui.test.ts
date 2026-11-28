@@ -125,4 +125,31 @@ describe("Isolamento de staging no Worker (src/server.ts)", () => {
     expect(res.status).toBe(404);
     expect(res.headers.get("X-Robots-Tag")).toContain("noindex");
   });
+
+  it("detecta DEPLOYMENT_ENV=staging via request.runtime.cloudflare.env (formato Nitro)", async () => {
+    const req = new Request("https://mecanica-tec-staging.uniejatec.workers.dev/robots.txt") as Request & {
+      runtime?: { cloudflare?: { env?: Record<string, string> } };
+    };
+    req.runtime = { cloudflare: { env: stagingEnv } };
+
+    const res = await serverHandler.fetch(req);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("User-agent: *\nDisallow: /\n");
+    expect(res.headers.get("X-Robots-Tag")).toContain("noindex");
+  });
+
+  it("detecta DEPLOYMENT_ENV=staging via globalThis.__env__ (fallback Nitro)", async () => {
+    const globalRef = globalThis as { __env__?: Record<string, string> };
+    const previous = globalRef.__env__;
+    globalRef.__env__ = stagingEnv;
+    try {
+      const res = await serverHandler.fetch(
+        new Request("https://mecanica-tec-staging.uniejatec.workers.dev/sitemap.xml"),
+      );
+      expect(res.status).toBe(404);
+      expect(res.headers.get("X-Robots-Tag")).toContain("noindex");
+    } finally {
+      globalRef.__env__ = previous;
+    }
+  });
 });

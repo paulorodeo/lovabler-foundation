@@ -33,6 +33,7 @@ import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as ParceriasRouteImport } from './routes/parcerias'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as ProfissoesRouteImport } from './routes/profissoes'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
@@ -173,6 +174,11 @@ const ProfissoesRoute = ProfissoesRouteImport.update({
   path: '/profissoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/parcerias': typeof ParceriasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/profissoes': typeof ProfissoesRouteWithChildren
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -339,6 +346,7 @@ export interface FileRoutesByTo {
   '/parcerias': typeof ParceriasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/profissoes': typeof ProfissoesRouteWithChildren
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -385,6 +393,7 @@ export interface FileRoutesById {
   '/parcerias': typeof ParceriasRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/profissoes': typeof ProfissoesRouteWithChildren
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | '/parcerias'
     | '/politica-de-privacidade'
     | '/profissoes'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
     | '/termos-de-uso'
@@ -477,6 +487,7 @@ export interface FileRouteTypes {
     | '/parcerias'
     | '/politica-de-privacidade'
     | '/profissoes'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
     | '/termos-de-uso'
@@ -522,6 +533,7 @@ export interface FileRouteTypes {
     | '/parcerias'
     | '/politica-de-privacidade'
     | '/profissoes'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/sobre'
     | '/termos-de-uso'
@@ -568,6 +580,7 @@ export interface RootRouteChildren {
   ParceriasRoute: typeof ParceriasRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   ProfissoesRoute: typeof ProfissoesRouteWithChildren
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
@@ -745,6 +758,13 @@ declare module '@tanstack/react-router' {
       path: '/profissoes'
       fullPath: '/profissoes'
       preLoaderRoute: typeof ProfissoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1046,6 +1066,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParceriasRoute: ParceriasRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   ProfissoesRoute: ProfissoesRouteWithChildren,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,

@@ -3,23 +3,56 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
-type WorkerEnv = {
+export type WorkerEnv = {
   DEPLOYMENT_ENV?: string;
   PUBLIC_SITE_URL?: string;
+};
+
+type NitroCloudflareRequest = Request & {
+  runtime?: {
+    cloudflare?: {
+      env?: WorkerEnv;
+    };
+  };
 };
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
-const STAGING_ROBOTS_HEADER = "noindex, nofollow, noarchive, noimageindex";
+export const STAGING_ROBOTS_HEADER = "noindex, nofollow, noarchive, noimageindex";
+export const STAGING_ROBOTS_TXT = "User-agent: *\nDisallow: /\n";
 
-function isStagingEnv(env: unknown): boolean {
-  return (
-    typeof env === "object" &&
-    env !== null &&
-    (env as WorkerEnv).DEPLOYMENT_ENV === "staging"
+function readDeploymentEnv(candidate: unknown): string | undefined {
+  if (typeof candidate !== "object" || candidate === null) return undefined;
+  const value = (candidate as WorkerEnv).DEPLOYMENT_ENV;
+  return typeof value === "string" ? value : undefined;
+}
+
+export function resolveDeploymentEnv(request?: Request, env?: unknown): string | undefined {
+  const fromParam = readDeploymentEnv(env);
+  if (fromParam) return fromParam;
+
+  const fromRequestRuntime = readDeploymentEnv(
+    (request as NitroCloudflareRequest | undefined)?.runtime?.cloudflare?.env,
   );
+  if (fromRequestRuntime) return fromRequestRuntime;
+
+  const fromGlobal = readDeploymentEnv(
+    (globalThis as { __env__?: WorkerEnv }).__env__,
+  );
+  if (fromGlobal) return fromGlobal;
+
+  if (typeof process !== "undefined" && process.env) {
+    const fromProcess = readDeploymentEnv(process.env);
+    if (fromProcess) return fromProcess;
+  }
+
+  return undefined;
+}
+
+export function isStagingEnv(request?: Request, env?: unknown): boolean {
+  return resolveDeploymentEnv(request, env) === "staging";
 }
 
 function applyStagingHeaders(response: Response): Response {
@@ -71,12 +104,12 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
-    const staging = isStagingEnv(env);
+  async fetch(request: Request, env?: unknown, ctx?: unknown) {
+    const staging = isStagingEnv(request, env);
     if (staging) {
       const { pathname } = new URL(request.url);
       if (pathname === "/robots.txt") {
-        return new Response("User-agent: *\nDisallow: /\n", {
+        return new Response(STAGING_ROBOTS_TXT, {
           status: 200,
           headers: {
             "content-type": "text/plain; charset=utf-8",
