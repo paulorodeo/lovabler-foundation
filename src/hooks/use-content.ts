@@ -5,7 +5,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useServices } from "@/providers/adapter-provider";
-import type { ListQuery } from "@/types";
+import type { Article } from "@/domains/editorial/types";
+import type { ApiResponse, ListQuery } from "@/types";
 
 const list = <T,>(key: string, fn: () => Promise<T>, q?: ListQuery) =>
   useQuery({ queryKey: [key, "list", q ?? {}], queryFn: fn });
@@ -13,13 +14,30 @@ const list = <T,>(key: string, fn: () => Promise<T>, q?: ListQuery) =>
 const detail = <T,>(key: string, slug: string, fn: () => Promise<T>) =>
   useQuery({ queryKey: [key, "detail", slug], queryFn: fn, enabled: Boolean(slug) });
 
-export const useArticles = (q?: ListQuery) => {
+export const useArticles = (
+  q?: ListQuery,
+  options?: { initialData?: ApiResponse<Article[]> },
+) => {
   const s = useServices();
-  return list("articles", () => s.listArticles(q), q);
+  return useQuery({
+    queryKey: ["articles", "list", q ?? {}],
+    queryFn: () => s.listArticles(q),
+    initialData: options?.initialData,
+    staleTime: options?.initialData ? 60_000 : 0,
+  });
 };
-export const useArticle = (slug: string) => {
+export const useArticle = (
+  slug: string,
+  options?: { initialData?: ApiResponse<Article | null> },
+) => {
   const s = useServices();
-  return detail("articles", slug, () => s.getArticle(slug));
+  return useQuery({
+    queryKey: ["articles", "detail", slug],
+    queryFn: () => s.getArticle(slug),
+    enabled: Boolean(slug),
+    initialData: options?.initialData,
+    staleTime: options?.initialData ? 60_000 : 0,
+  });
 };
 
 export const useGuides = (q?: ListQuery) => {

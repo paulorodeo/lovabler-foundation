@@ -5,7 +5,7 @@
  */
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { createMockAdapter } from "@/adapters/mock";
+import { createBloggerPlatformAdapter } from "@/adapters/blogger";
 import { createRepositories } from "@/repositories";
 import { createServices, type Services } from "@/services";
 
@@ -13,7 +13,7 @@ const ServicesContext = createContext<Services | null>(null);
 
 export function AdapterProvider({ children }: { children: ReactNode }) {
   const services = useMemo(() => {
-    const adapter = createMockAdapter();
+    const adapter = createBloggerPlatformAdapter();
     const repos = createRepositories(adapter);
     return createServices(repos);
   }, []);

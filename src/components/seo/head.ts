@@ -15,6 +15,7 @@ export interface RouteSeoInput {
   ogType?: "website" | "article" | "profile";
   image?: string;
   noindex?: boolean;
+  extraLinks?: Array<Record<string, string>>;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -46,7 +47,10 @@ export function buildRouteHead(input: RouteSeoInput): HeadDescriptor {
     meta.push({ property: "og:image", content: input.image });
     meta.push({ name: "twitter:image", content: input.image });
   }
-  const links = [{ rel: "canonical", href: new URL(input.path, siteConfig.url).toString() }];
+  const links = [
+    { rel: "canonical", href: new URL(input.path, siteConfig.url).toString() },
+    ...(input.extraLinks ?? []),
+  ];
   const scripts = input.jsonLd
     ? [
         {

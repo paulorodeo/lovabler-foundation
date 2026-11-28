@@ -30,20 +30,36 @@ export function paginateArray<T>(
   page = 1,
   limit = 12,
 ): { data: T[]; pagination: import("@/types").Pagination } {
+  const safeLimit = Number.isFinite(limit) && limit >= 1 ? Math.floor(limit) : 12;
   const total = items.length;
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-  const currentPage = Math.min(Math.max(1, page), totalPages);
-  const start = (currentPage - 1) * limit;
-  const data = items.slice(start, start + limit);
+  const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+  const isValidPage = Number.isInteger(page) && page >= 1 && page <= totalPages;
+
+  if (!isValidPage) {
+    return {
+      data: [],
+      pagination: {
+        page: Number.isFinite(page) ? Math.trunc(page) : 0,
+        limit: safeLimit,
+        total,
+        totalPages,
+        hasNext: false,
+        hasPrevious: false,
+      },
+    };
+  }
+
+  const start = (page - 1) * safeLimit;
+  const data = items.slice(start, start + safeLimit);
   return {
     data,
     pagination: {
-      page: currentPage,
-      limit,
+      page,
+      limit: safeLimit,
       total,
       totalPages,
-      hasNext: currentPage < totalPages,
-      hasPrevious: currentPage > 1,
+      hasNext: page < totalPages,
+      hasPrevious: page > 1,
     },
   };
 }

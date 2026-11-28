@@ -84,4 +84,5 @@ export interface ListQuery {
   limit?: number;
   sort?: string;
   search?: string;
+  category?: string;
 }

@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AreaDoAlunoRouteImport } from './routes/area-do-aluno'
-import { Route as ArtigosRouteImport } from './routes/artigos'
 import { Route as AutoresRouteImport } from './routes/autores'
 import { Route as BuscaRouteImport } from './routes/busca'
 import { Route as CarreirasRouteImport } from './routes/carreiras'
@@ -38,6 +37,8 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermosDeUsoRouteImport } from './routes/termos-de-uso'
 import { Route as TrabalheConoscoRouteImport } from './routes/trabalhe-conosco'
+import { Route as ApiBloggerFeedRouteImport } from './routes/api.blogger-feed'
+import { Route as ArtigosIndexRouteImport } from './routes/artigos.index'
 import { Route as ArtigosSlugRouteImport } from './routes/artigos.$slug'
 import { Route as AutoresSlugRouteImport } from './routes/autores.$slug'
 import { Route as CarreirasSlugRouteImport } from './routes/carreiras.$slug'
@@ -60,11 +61,6 @@ const IndexRoute = IndexRouteImport.update({
 const AreaDoAlunoRoute = AreaDoAlunoRouteImport.update({
   id: '/area-do-aluno',
   path: '/area-do-aluno',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArtigosRoute = ArtigosRouteImport.update({
-  id: '/artigos',
-  path: '/artigos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AutoresRoute = AutoresRouteImport.update({
@@ -197,10 +193,20 @@ const TrabalheConoscoRoute = TrabalheConoscoRouteImport.update({
   path: '/trabalhe-conosco',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBloggerFeedRoute = ApiBloggerFeedRouteImport.update({
+  id: '/api/blogger-feed',
+  path: '/api/blogger-feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtigosIndexRoute = ArtigosIndexRouteImport.update({
+  id: '/artigos/',
+  path: '/artigos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArtigosSlugRoute = ArtigosSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ArtigosRoute,
+  id: '/artigos/$slug',
+  path: '/artigos/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AutoresSlugRoute = AutoresSlugRouteImport.update({
   id: '/$slug',
@@ -266,7 +272,6 @@ const ProfissoesSlugRoute = ProfissoesSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/area-do-aluno': typeof AreaDoAlunoRoute
-  '/artigos': typeof ArtigosRouteWithChildren
   '/autores': typeof AutoresRouteWithChildren
   '/busca': typeof BuscaRoute
   '/carreiras': typeof CarreirasRouteWithChildren
@@ -293,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/sobre': typeof SobreRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/trabalhe-conosco': typeof TrabalheConoscoRoute
+  '/api/blogger-feed': typeof ApiBloggerFeedRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/autores/$slug': typeof AutoresSlugRoute
   '/carreiras/$slug': typeof CarreirasSlugRoute
@@ -306,11 +312,11 @@ export interface FileRoutesByFullPath {
   '/instituicoes/$slug': typeof InstituicoesSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/profissoes/$slug': typeof ProfissoesSlugRoute
+  '/artigos/': typeof ArtigosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/area-do-aluno': typeof AreaDoAlunoRoute
-  '/artigos': typeof ArtigosRouteWithChildren
   '/autores': typeof AutoresRouteWithChildren
   '/busca': typeof BuscaRoute
   '/carreiras': typeof CarreirasRouteWithChildren
@@ -337,6 +343,7 @@ export interface FileRoutesByTo {
   '/sobre': typeof SobreRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/trabalhe-conosco': typeof TrabalheConoscoRoute
+  '/api/blogger-feed': typeof ApiBloggerFeedRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/autores/$slug': typeof AutoresSlugRoute
   '/carreiras/$slug': typeof CarreirasSlugRoute
@@ -350,12 +357,12 @@ export interface FileRoutesByTo {
   '/instituicoes/$slug': typeof InstituicoesSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/profissoes/$slug': typeof ProfissoesSlugRoute
+  '/artigos': typeof ArtigosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/area-do-aluno': typeof AreaDoAlunoRoute
-  '/artigos': typeof ArtigosRouteWithChildren
   '/autores': typeof AutoresRouteWithChildren
   '/busca': typeof BuscaRoute
   '/carreiras': typeof CarreirasRouteWithChildren
@@ -382,6 +389,7 @@ export interface FileRoutesById {
   '/sobre': typeof SobreRoute
   '/termos-de-uso': typeof TermosDeUsoRoute
   '/trabalhe-conosco': typeof TrabalheConoscoRoute
+  '/api/blogger-feed': typeof ApiBloggerFeedRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/autores/$slug': typeof AutoresSlugRoute
   '/carreiras/$slug': typeof CarreirasSlugRoute
@@ -395,13 +403,13 @@ export interface FileRoutesById {
   '/instituicoes/$slug': typeof InstituicoesSlugRoute
   '/noticias/$slug': typeof NoticiasSlugRoute
   '/profissoes/$slug': typeof ProfissoesSlugRoute
+  '/artigos/': typeof ArtigosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/area-do-aluno'
-    | '/artigos'
     | '/autores'
     | '/busca'
     | '/carreiras'
@@ -428,6 +436,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/termos-de-uso'
     | '/trabalhe-conosco'
+    | '/api/blogger-feed'
     | '/artigos/$slug'
     | '/autores/$slug'
     | '/carreiras/$slug'
@@ -441,11 +450,11 @@ export interface FileRouteTypes {
     | '/instituicoes/$slug'
     | '/noticias/$slug'
     | '/profissoes/$slug'
+    | '/artigos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/area-do-aluno'
-    | '/artigos'
     | '/autores'
     | '/busca'
     | '/carreiras'
@@ -472,6 +481,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/termos-de-uso'
     | '/trabalhe-conosco'
+    | '/api/blogger-feed'
     | '/artigos/$slug'
     | '/autores/$slug'
     | '/carreiras/$slug'
@@ -485,11 +495,11 @@ export interface FileRouteTypes {
     | '/instituicoes/$slug'
     | '/noticias/$slug'
     | '/profissoes/$slug'
+    | '/artigos'
   id:
     | '__root__'
     | '/'
     | '/area-do-aluno'
-    | '/artigos'
     | '/autores'
     | '/busca'
     | '/carreiras'
@@ -516,6 +526,7 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/termos-de-uso'
     | '/trabalhe-conosco'
+    | '/api/blogger-feed'
     | '/artigos/$slug'
     | '/autores/$slug'
     | '/carreiras/$slug'
@@ -529,12 +540,12 @@ export interface FileRouteTypes {
     | '/instituicoes/$slug'
     | '/noticias/$slug'
     | '/profissoes/$slug'
+    | '/artigos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AreaDoAlunoRoute: typeof AreaDoAlunoRoute
-  ArtigosRoute: typeof ArtigosRouteWithChildren
   AutoresRoute: typeof AutoresRouteWithChildren
   BuscaRoute: typeof BuscaRoute
   CarreirasRoute: typeof CarreirasRouteWithChildren
@@ -561,6 +572,9 @@ export interface RootRouteChildren {
   SobreRoute: typeof SobreRoute
   TermosDeUsoRoute: typeof TermosDeUsoRoute
   TrabalheConoscoRoute: typeof TrabalheConoscoRoute
+  ApiBloggerFeedRoute: typeof ApiBloggerFeedRoute
+  ArtigosSlugRoute: typeof ArtigosSlugRoute
+  ArtigosIndexRoute: typeof ArtigosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -577,13 +591,6 @@ declare module '@tanstack/react-router' {
       path: '/area-do-aluno'
       fullPath: '/area-do-aluno'
       preLoaderRoute: typeof AreaDoAlunoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/artigos': {
-      id: '/artigos'
-      path: '/artigos'
-      fullPath: '/artigos'
-      preLoaderRoute: typeof ArtigosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/autores': {
@@ -768,12 +775,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrabalheConoscoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/blogger-feed': {
+      id: '/api/blogger-feed'
+      path: '/api/blogger-feed'
+      fullPath: '/api/blogger-feed'
+      preLoaderRoute: typeof ApiBloggerFeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artigos/': {
+      id: '/artigos/'
+      path: '/artigos'
+      fullPath: '/artigos/'
+      preLoaderRoute: typeof ArtigosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/artigos/$slug': {
       id: '/artigos/$slug'
-      path: '/$slug'
+      path: '/artigos/$slug'
       fullPath: '/artigos/$slug'
       preLoaderRoute: typeof ArtigosSlugRouteImport
-      parentRoute: typeof ArtigosRoute
+      parentRoute: typeof rootRouteImport
     }
     '/autores/$slug': {
       id: '/autores/$slug'
@@ -861,17 +882,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface ArtigosRouteChildren {
-  ArtigosSlugRoute: typeof ArtigosSlugRoute
-}
-
-const ArtigosRouteChildren: ArtigosRouteChildren = {
-  ArtigosSlugRoute: ArtigosSlugRoute,
-}
-
-const ArtigosRouteWithChildren =
-  ArtigosRoute._addFileChildren(ArtigosRouteChildren)
 
 interface AutoresRouteChildren {
   AutoresSlugRoute: typeof AutoresSlugRoute
@@ -1014,7 +1024,6 @@ const ProfissoesRouteWithChildren = ProfissoesRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AreaDoAlunoRoute: AreaDoAlunoRoute,
-  ArtigosRoute: ArtigosRouteWithChildren,
   AutoresRoute: AutoresRouteWithChildren,
   BuscaRoute: BuscaRoute,
   CarreirasRoute: CarreirasRouteWithChildren,
@@ -1041,6 +1050,9 @@ const rootRouteChildren: RootRouteChildren = {
   SobreRoute: SobreRoute,
   TermosDeUsoRoute: TermosDeUsoRoute,
   TrabalheConoscoRoute: TrabalheConoscoRoute,
+  ApiBloggerFeedRoute: ApiBloggerFeedRoute,
+  ArtigosSlugRoute: ArtigosSlugRoute,
+  ArtigosIndexRoute: ArtigosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

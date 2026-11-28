@@ -5,7 +5,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { routes } from "@/config/routes.config";
-import { createMockAdapter } from "@/adapters/mock";
+import { createBloggerPlatformAdapter } from "@/adapters/blogger";
+import { getBloggerPosts } from "@/lib/blogger-feed";
 import { contentConfig, isIndexableRoute } from "@/config/content.config";
 import { siteConfig } from "@/config/site.config";
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const adapter = createMockAdapter();
+        const adapter = createBloggerPlatformAdapter();
         const staticPaths = Object.values(routes)
           .filter((r) => isIndexableRoute(r) && !("dynamic" in r && r.dynamic))
           .map((r) => r.path);
@@ -36,10 +37,17 @@ export const Route = createFileRoute("/sitemap.xml")({
           [routes.authorsHub.path, () => adapter.authors.list({ limit: 1000 }).then((r) => ({ data: r.data }))],
           [routes.categoriesHub.path, () => adapter.categories.list({ limit: 1000 }).then((r) => ({ data: r.data }))],
         ];
-        // Conteúdo demonstrativo (fixtures) nunca entra no sitemap.
-        for (const [prefix, fetcher] of contentConfig.source === "mock" ? [] : collectors) {
-          const res = await fetcher();
-          for (const item of res.data) dynamicPaths.push(`${prefix}/${item.slug}`);
+        // Os artigos do Blogger são publicados; os demais domínios ainda usam fixtures.
+        if (contentConfig.source === "mock") {
+          const posts = await getBloggerPosts().catch(() => []);
+          for (const post of posts) {
+            dynamicPaths.push(`${routes.articlesHub.path}/${post.slug}`);
+          }
+        } else {
+          for (const [prefix, fetcher] of collectors) {
+            const res = await fetcher();
+            for (const item of res.data) dynamicPaths.push(`${prefix}/${item.slug}`);
+          }
         }
 
         const urls = [...staticPaths, ...dynamicPaths]

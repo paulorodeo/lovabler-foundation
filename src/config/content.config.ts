@@ -26,8 +26,14 @@ const FIXTURE_PATHS: ReadonlySet<string> = new Set([
   "/instituicoes/$slug",
 ]);
 
+const LIVE_BLOGGER_PATHS: ReadonlySet<string> = new Set([
+  "/artigos",
+  "/artigos/$slug",
+]);
+
 export function isDemoRoute(route: RouteDefinition): boolean {
   if (contentConfig.source !== "mock") return false;
+  if (LIVE_BLOGGER_PATHS.has(route.path)) return false;
   return FIXTURE_DOMAINS.has(route.domain) || FIXTURE_PATHS.has(route.path);
 }
 

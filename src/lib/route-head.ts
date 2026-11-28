@@ -27,12 +27,14 @@ export function buildDetailHead(
   slug: string,
   title: string,
   description: string,
+  options?: { image?: string; noindex?: boolean },
 ): HeadDescriptor {
   return buildRouteHead({
     title,
     description,
     path: `${hubRoute.path}/${slug}`,
     ogType: "article",
-    noindex: !isIndexableRoute(hubRoute),
+    image: options?.image,
+    noindex: options?.noindex ?? !isIndexableRoute(hubRoute),
   });
 }
